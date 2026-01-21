@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Explainable AI for Wireless Decision-Making (Frontend Only)</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="title">
+        <h1>Explainable AI for Wireless Decision-Making</h1>
+        <p class="subtitle">Frontend-only simulation: Analog + ASK/PSK/FSK, BER minimization, and transparent decisions.</p>
+      </div>
+      <div class="header-actions">
+        <button id="resetBtn" class="btn secondary" title="Reset all controls to defaults">Reset</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel controls" aria-label="Controls">
+        <h2>Controls</h2>
+
+        <div class="group">
+          <div class="row">
+            <label class="label" for="modeSelect">Signal Mode</label>
+            <select id="modeSelect">
+              <option value="analog">Analog-like</option>
+              <option value="digital" selected>Digital</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="group" id="analogGroup">
+          <h3>Analog-like Signal</h3>
+          <div class="row">
+            <label class="label" for="waveformSelect">Waveform</label>
+            <select id="waveformSelect">
+              <option value="sine" selected>Sine</option>
+              <option value="square">Square</option>
+              <option value="triangle">Triangle</option>
+              <option value="poly">Polynomial (t² + 0.5t)</option>
+              <option value="expr">Custom expression</option>
+            </select>
+          </div>
+
+          <div class="row" id="exprRow">
+            <label class="label" for="exprInput">f(t)</label>
+            <input id="exprInput" type="text" spellcheck="false" value="sin(2*pi*3*t) + 0.2*sin(2*pi*9*t)" />
+          </div>
+
+          <div class="hint">
+            Allowed: <code>t</code>, numbers, <code>+</code> <code>-</code> <code>*</code> <code>/</code> <code>^</code>,
+            parentheses, and functions: <code>sin cos tan asin acos atan exp log sqrt abs</code>, constants: <code>pi e</code>.
+          </div>
+        </div>
+
+        <div class="group" id="digitalGroup">
+          <h3>Digital Modulation</h3>
+          <div class="row">
+            <label class="label" for="candidateAsk">ASK</label>
+            <input id="candidateAsk" type="checkbox" checked />
+          </div>
+          <div class="row">
+            <label class="label" for="candidatePsk">PSK</label>
+            <input id="candidatePsk" type="checkbox" checked />
+          </div>
+          <div class="row">
+            <label class="label" for="candidateFsk">FSK</label>
+            <input id="candidateFsk" type="checkbox" checked />
+          </div>
+
+          <div class="row">
+            <label class="label" for="bitCount">Bits</label>
+            <input id="bitCount" type="number" min="64" max="4096" step="64" value="512" />
+          </div>
+          <div class="row">
+            <label class="label" for="symbolRate">Symbol rate (Hz)</label>
+            <input id="symbolRate" type="number" min="10" max="500" step="10" value="100" />
+          </div>
+          <div class="row">
+            <label class="label" for="carrierHz">Carrier (Hz)</label>
+            <input id="carrierHz" type="number" min="50" max="2000" step="50" value="400" />
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Channel</h3>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <label class="label" for="snrDb">SNR (dB)</label>
+              <span class="value" id="snrDbVal"></span>
+            </div>
+            <input id="snrDb" type="range" min="-2" max="24" step="0.5" value="10" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <label class="label" for="noiseVar">Noise variance</label>
+              <span class="value" id="noiseVarVal"></span>
+            </div>
+            <input id="noiseVar" type="range" min="0.001" max="1.0" step="0.001" value="0.08" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <label class="label" for="interference">Interference level</label>
+              <span class="value" id="interferenceVal"></span>
+            </div>
+            <input id="interference" type="range" min="0" max="1" step="0.01" value="0.15" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <label class="label" for="fading">Fading severity</label>
+              <span class="value" id="fadingVal"></span>
+            </div>
+            <input id="fading" type="range" min="0" max="1" step="0.01" value="0.25" />
+          </div>
+
+          <div class="row">
+            <label class="label" for="impulsiveNoise">Impulsive noise</label>
+            <input id="impulsiveNoise" type="checkbox" />
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Controller</h3>
+          <div class="row">
+            <label class="label" for="mlToggle">ML controller</label>
+            <input id="mlToggle" type="checkbox" checked />
+          </div>
+          <div class="row">
+            <label class="label" for="manualMod">Manual modulation</label>
+            <select id="manualMod">
+              <option value="ASK">ASK</option>
+              <option value="PSK">PSK</option>
+              <option value="FSK">FSK</option>
+            </select>
+          </div>
+          <div class="row">
+            <label class="label" for="manualPower">Manual power</label>
+            <select id="manualPower">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel viz" aria-label="Visualization">
+        <h2>Signal View</h2>
+
+        <div class="viz-grid">
+          <div class="viz-card">
+            <div class="viz-title">Time domain</div>
+            <canvas id="timeCanvas" width="900" height="260" aria-label="Time domain plot"></canvas>
+            <div class="viz-legend">
+              <span class="chip"><span class="dot tx"></span>Tx</span>
+              <span class="chip"><span class="dot rx"></span>Rx</span>
+              <span class="chip"><span class="dot noise"></span>Noise</span>
+            </div>
+          </div>
+
+          <div class="viz-card">
+            <div class="viz-title">Frequency domain (magnitude)</div>
+            <canvas id="freqCanvas" width="900" height="260" aria-label="Frequency domain plot"></canvas>
+            <div class="hint small">DFT is intentionally small/naïve for clarity. Increase bits for smoother spectra.</div>
+          </div>
+        </div>
+
+        <h2 class="mt">Decision + Metrics</h2>
+        <div class="metrics-grid">
+          <div class="metric">
+            <div class="metric-label">Selected modulation</div>
+            <div class="metric-value" id="selMod">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Selected power</div>
+            <div class="metric-value" id="selPower">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Current BER</div>
+            <div class="metric-value" id="curBer">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Channel stability</div>
+            <div class="metric-value" id="stability">—</div>
+          </div>
+        </div>
+
+        <div class="viz-card mt">
+          <div class="viz-title">BER comparison (candidates)</div>
+          <canvas id="berCanvas" width="900" height="220" aria-label="BER comparison bar chart"></canvas>
+          <div class="hint small">Bars show simulated BER for each modulation under the selected power (ML or manual).</div>
+        </div>
+      </section>
+
+      <section class="panel xai" aria-label="Explanations">
+        <h2>Explanation Panel</h2>
+
+        <div class="explain-card">
+          <div class="explain-title">Feature contributions (why this choice)</div>
+          <div id="contribBars" class="bars" aria-label="Feature contribution bars"></div>
+          <div class="hint small">Contributions are computed from the controller’s linear scores (no hidden features).</div>
+        </div>
+
+        <div class="explain-card mt">
+          <div class="explain-title">Counterfactuals (what would flip the decision?)</div>
+          <div id="counterfactuals" class="cf"></div>
+        </div>
+
+        <div class="explain-card mt">
+          <div class="explain-title">Sensitivity (local stability)</div>
+          <div id="sensitivity" class="sens"></div>
+          <div class="hint small">We probe small ± changes in features and report how often the decision changes.</div>
+        </div>
+
+        <div class="explain-card mt">
+          <div class="explain-title">Notes</div>
+          <ul class="notes">
+            <li>This is a demonstration-grade simulation: goal is interpretability, not RF realism.</li>
+            <li>Channel: AWGN + optional impulsive spikes + interference tone + simple multiplicative fading.</li>
+            <li>Digital BER: detected bits vs transmitted bits, simulated per-run (deterministic seed).</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Static frontend-only. No backend. No external packages.</span>
+      <span class="muted">Tip: open DevTools console for debug logs if needed.</span>
+    </footer>
+
+    <script defer src="app.js"></script>
+  </body>
+</html>
+
